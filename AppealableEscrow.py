@@ -23,6 +23,12 @@ why it agrees or overturns:
 If nobody appeals, `finalize()` pays the winner once the window has
 expired — or immediately if the loser calls it (waiving the appeal).
 
+Timeout settlement (steward feedback, Dec 2026): silence can no longer
+lock the escrow. `claim_timeout()` is permissionless — after the
+response window, a DELIVERED deal the buyer neither confirmed nor
+disputed auto-releases to the seller, and a FUNDED deal the seller
+never delivered auto-refunds to the buyer.
+
 Failure modes are chosen so money never moves on a malformed answer:
 unparseable verdicts default to REFUND in round one and to UPHOLD on
 appeal. Both prompts tag task/delivery/dispute/grounds as untrusted data,
@@ -111,6 +117,8 @@ class Deal:
     appeal_grounds: str
     appeal_verdict: str    # "" | UPHOLD | OVERTURN
     appeal_reason: str
+    created_at: u256       # unix seconds the deal was funded
+    delivered_at: u256     # unix seconds of delivery, 0 if none
     status: str  # FUNDED | DELIVERED | DISPUTED | JUDGED | APPEALED | FINAL
 
 
@@ -118,12 +126,16 @@ class AppealableEscrow(gl.Contract):
     deals: TreeMap[u256, Deal]
     deal_count: u256
     appeal_window_seconds: u256
+    response_window_seconds: u256
 
-    def __init__(self, appeal_window_seconds: u256):
+    def __init__(self, appeal_window_seconds: u256, response_window_seconds: u256):
         if appeal_window_seconds == u256(0):
             raise gl.vm.UserError("appeal window must be greater than 0")
+        if response_window_seconds == u256(0):
+            raise gl.vm.UserError("response window must be greater than 0")
         self.deal_count = u256(0)
         self.appeal_window_seconds = appeal_window_seconds
+        self.response_window_seconds = response_window_seconds
 
     # ------------------------------------------------------------------
     # Views
@@ -135,6 +147,10 @@ class AppealableEscrow(gl.Contract):
     @gl.public.view
     def get_appeal_window(self) -> u256:
         return self.appeal_window_seconds
+
+    @gl.public.view
+    def get_response_window(self) -> u256:
+        return self.response_window_seconds
 
     @gl.public.view
     def get_deal(self, deal_id: u256) -> str:
@@ -158,6 +174,12 @@ class AppealableEscrow(gl.Contract):
                 "appeal_grounds": deal.appeal_grounds,
                 "appeal_verdict": deal.appeal_verdict,
                 "appeal_reason": deal.appeal_reason,
+                "created_at": int(deal.created_at),
+                "delivered_at": int(deal.delivered_at),
+                "response_deadline": int(
+                    (deal.delivered_at if deal.status == "DELIVERED" else deal.created_at)
+                    + self.response_window_seconds
+                ),
                 "status": deal.status,
             }
         )
@@ -209,6 +231,8 @@ class AppealableEscrow(gl.Contract):
             appeal_grounds="",
             appeal_verdict="",
             appeal_reason="",
+            created_at=_now(),
+            delivered_at=u256(0),
             status="FUNDED",
         )
         self.deal_count = deal_id + u256(1)
@@ -227,6 +251,7 @@ class AppealableEscrow(gl.Contract):
         if len(output) > 8000:
             raise gl.vm.UserError("output is too long (max 8000 chars)")
         deal.delivery = output
+        deal.delivered_at = _now()
         deal.status = "DELIVERED"
         self.deals[deal_id] = deal
 
@@ -243,6 +268,38 @@ class AppealableEscrow(gl.Contract):
         deal.verdict_reason = "Buyer confirmed the delivery."
         self.deals[deal_id] = deal
         _pay(deal.seller, deal.price)
+
+    @gl.public.write
+    def claim_timeout(self, deal_id: u256) -> str:
+        """Permissionless timeout settlement — silence cannot lock funds.
+
+        DELIVERED + buyer silent past the response window -> seller is paid
+        (auto-release; the buyer had the full window to confirm or dispute).
+        FUNDED + seller silent past the response window -> buyer is refunded
+        (no delivery was ever submitted). Anyone may call this; the clock,
+        not the caller, decides.
+        """
+        deal = self.deals[deal_id]
+        now = _now()
+        if deal.status == "DELIVERED":
+            if now <= deal.delivered_at + self.response_window_seconds:
+                raise gl.vm.UserError("response window still open for the buyer")
+            deal.status = "FINAL"
+            deal.verdict = "RELEASE"
+            deal.verdict_reason = "Buyer neither confirmed nor disputed within the response window; auto-released to the seller."
+            self.deals[deal_id] = deal
+            _pay(deal.seller, deal.price)
+            return "RELEASED_BY_TIMEOUT"
+        if deal.status == "FUNDED":
+            if now <= deal.created_at + self.response_window_seconds:
+                raise gl.vm.UserError("response window still open for the seller")
+            deal.status = "FINAL"
+            deal.verdict = "REFUND"
+            deal.verdict_reason = "Seller never delivered within the response window; auto-refunded to the buyer."
+            self.deals[deal_id] = deal
+            _pay(deal.buyer, deal.price)
+            return "REFUNDED_BY_TIMEOUT"
+        raise gl.vm.UserError("deal cannot time out in its current status")
 
     @gl.public.write
     def dispute(self, deal_id: u256, reason: str) -> None:
