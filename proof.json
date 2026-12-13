@@ -1,0 +1,128 @@
+{
+  "network": "GenLayer Studio (Studionet)",
+  "chain_id": 61999,
+  "contract_source": "contract/AppealableEscrow.py",
+  "buyer": "0x93bc1405706B4cc117B282D3A154f47b86cdaEBC",
+  "seller": "0xC9bd9B07798638eEFd0F4b2DD2a72375CA67e05d",
+  "appeal_window_seconds": 900,
+  "contract_address": "0x9aB8e4C92DB1f004722D04E7714e17498A9fd160",
+  "deploy_tx": "0xcce6f1c38dc5aa9327d093323cdee64d146afcef35540237977372177b070fdb",
+  "contract_explorer_url": "https://explorer-studio.genlayer.com/address/0x9aB8e4C92DB1f004722D04E7714e17498A9fd160",
+  "deal_1_happy": {
+    "deal_id": 0,
+    "tx": {
+      "create": "0x2b93cd3872577aaf0ff9f7d3d60043ab6ced668736ca1ad7cddd959c94723ec4",
+      "deliver": "0x44dc6f39a013b7875da59d4fca401d075edcfaa67e27fec7ac68acaa39467ed7",
+      "confirm": "0x197d0a2c973c446a19cd7503502902ac87b2388d97fb917d28c8977f96c65e18"
+    },
+    "final": {
+      "deal_id": 0,
+      "buyer": "0x93bc1405706B4cc117B282D3A154f47b86cdaEBC",
+      "seller": "0xC9bd9B07798638eEFd0F4b2DD2a72375CA67e05d",
+      "price_wei": 1000000000000000000,
+      "task": "Write a haiku about the moon in exactly 3 lines (5-7-5 syllables).",
+      "delivery": "Silent moon ascends\nover the sleeping pine forest\ndreams drift on silver light",
+      "dispute_reason": "",
+      "verdict": "RELEASE",
+      "verdict_reason": "Buyer confirmed the delivery.",
+      "judged_at": 0,
+      "appeal_deadline": 0,
+      "appellant": "",
+      "bond_wei": 0,
+      "appeal_grounds": "",
+      "appeal_verdict": "",
+      "appeal_reason": "",
+      "status": "FINAL"
+    },
+    "balances_before": {
+      "buyer_gen": 99.999921372,
+      "seller_gen": 20.0,
+      "contract_gen": 0.0
+    },
+    "balances_after": {
+      "buyer_gen": 98.99971644,
+      "seller_gen": 20.999921372,
+      "contract_gen": 0.0
+    }
+  },
+  "deal_2_dispute": {
+    "deal_id": 1,
+    "tx": {
+      "create": "0x43756112041d0e9567f8da618213e43ce517ded846d57f140cabff735e0de197",
+      "deliver": "0xc306e12c72557dc0fccd0a555783c9438c8d624302f4d70877f81b92677b8315",
+      "dispute": "0x193a4fed5eea226b2be64f737e2155087221e280b70624f50415fae4371f4b91",
+      "judge": "0x6f640b4fc24c0691c84bc7577cc11663b160881e0a9538ae024182929b63e54c",
+      "finalize": "0x774fbeaa13535c50e36406fdfc5388a19fe8172a4615565a94ffda0b0a99f9b8"
+    },
+    "finalize_how": "loser waived appeal",
+    "final": {
+      "deal_id": 1,
+      "buyer": "0x93bc1405706B4cc117B282D3A154f47b86cdaEBC",
+      "seller": "0xC9bd9B07798638eEFd0F4b2DD2a72375CA67e05d",
+      "price_wei": 1000000000000000000,
+      "task": "Summarize the plot of Hamlet in exactly 3 sentences.",
+      "delivery": "The weather today is really nice. I like pizza a lot. Buy crypto now!",
+      "dispute_reason": "The delivered text is off-topic and does not summarize Hamlet at all.",
+      "verdict": "REFUND",
+      "verdict_reason": "The delivered text has three sentences, but none of them mention Hamlet or its plot. It is off-topic, and one sentence is a spam-like promotion ('Buy crypto now!'), so the task was not completed.",
+      "judged_at": 1797121400,
+      "appeal_deadline": 1797122300,
+      "appellant": "",
+      "bond_wei": 0,
+      "appeal_grounds": "",
+      "appeal_verdict": "",
+      "appeal_reason": "",
+      "status": "FINAL"
+    },
+    "balances_before": {
+      "buyer_gen": 98.99971644,
+      "seller_gen": 20.999921372,
+      "contract_gen": 0.0
+    },
+    "balances_after": {
+      "buyer_gen": 98.999479612,
+      "seller_gen": 20.999716439999997,
+      "contract_gen": 0.0
+    }
+  },
+  "deal_3_appeal": {
+    "deal_id": 2,
+    "tx": {
+      "create": "0x7fee68bc7227e22e5cbc080ca77f212da37417aeba6ef9c1d733220f52438284",
+      "deliver": "0x8eae083486773f4c5292cafc72a7b18c9154c347b438a45ca971d8e98a1ae52b",
+      "dispute": "0x287cb04d9eda17b0697713b75806710cb9e893ab0009a3eeb7b757d3e3c60e3e",
+      "judge": "0x1fc7508bb257d23c8bbf438446db90cffb9e391036483d64f958f857756c28fe",
+      "appeal": "0x3652159709fd144930e8f3d3548b0100d1a899c09c6a5f9818b3785c0e879c77",
+      "judge_appeal": "0x0475fe3d5460c8aba1bedc27d1f4d77cb76516c150b099d46b5deccf439d28d9"
+    },
+    "final": {
+      "deal_id": 2,
+      "buyer": "0x93bc1405706B4cc117B282D3A154f47b86cdaEBC",
+      "seller": "0xC9bd9B07798638eEFd0F4b2DD2a72375CA67e05d",
+      "price_wei": 1000000000000000000,
+      "task": "List the three primary colors in painting, one per line.",
+      "delivery": "Red\nBlue\nYellow",
+      "dispute_reason": "The seller did not explain color theory, so the job is incomplete.",
+      "verdict": "RELEASE",
+      "verdict_reason": "The task only asked to list the three primary colors in painting, one per line, and the delivery correctly lists Red, Blue, and Yellow. No explanation of color theory was requested.",
+      "judged_at": 1797121616,
+      "appeal_deadline": 1797122516,
+      "appellant": "0x93bc1405706B4cc117B282D3A154f47b86cdaEBC",
+      "bond_wei": 500000000000000000,
+      "appeal_grounds": "The task only asked to list the three primary colors, one per line. The delivery does exactly that; the dispute invents a requirement (explaining color theory) that was never in the task.",
+      "appeal_verdict": "UPHOLD",
+      "appeal_reason": "The delivery correctly lists Red, Blue, and Yellow, one per line, satisfying the task exactly; the buyer's demanded color-theory explanation was not part of the requested work.",
+      "status": "FINAL"
+    },
+    "balances_before": {
+      "buyer_gen": 98.999479612,
+      "seller_gen": 20.999716439999997,
+      "contract_gen": 0.0
+    },
+    "balances_after": {
+      "buyer_gen": 97.49903701999999,
+      "seller_gen": 22.499637811999996,
+      "contract_gen": 0.0
+    }
+  }
+}
